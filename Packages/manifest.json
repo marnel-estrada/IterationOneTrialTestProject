@@ -1,7 +1,12 @@
 {
   "dependencies": {
+    "com.squeakywheel.common.components": "file:../Submodules/Common/UnityProject/Assets/Common.Components",
+    "com.squeakywheel.common.core": "file:../Submodules/Common/UnityProject/Assets/CommonCore",
+    "com.squeakywheel.common.swarm": "file:../Submodules/Common/UnityProject/Assets/SwarmObjectManager",
+    "com.squeakywheel.common.unitythreading": "file:../Submodules/Common/UnityProject/Assets/UnityThreading",
     "com.unity.ai.navigation": "2.0.9",
     "com.unity.collab-proxy": "2.10.0",
+    "com.unity.collections": "2.6.8",
     "com.unity.feature.development": "1.0.2",
     "com.unity.multiplayer.center": "1.0.0",
     "com.unity.timeline": "1.8.9",
@@ -38,6 +43,7 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.unity.pipeline": "1.0.1"
   }
 }
