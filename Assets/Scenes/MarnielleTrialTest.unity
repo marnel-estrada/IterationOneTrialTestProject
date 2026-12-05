@@ -20791,6 +20791,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1229722750}
     m_Modifications:
+    - target: {fileID: 1788761344944452403, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402106095436991334, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6137598175784845984, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6628793090984074268, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7085964141489959775, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: bartendProbability
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7430549158427402226, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
       propertyPath: m_Name
       value: BarStaff
@@ -20834,6 +20854,14 @@ PrefabInstance:
     - target: {fileID: 7806230998304474440, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8274623964966109424, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8917902617659674427, guid: 6e0d4f0d363579f459af597c3c49898d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
