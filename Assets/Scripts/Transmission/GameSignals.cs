@@ -1,0 +1,19 @@
+﻿using Common;
+using Common.Signal;
+using UnityEngine;
+
+namespace Game {
+    public static class GameSignals {
+        public static readonly TypedSignal<int> SPEND_FUNDS = new();
+        
+        // The parameter here is the current funds
+        public static readonly TypedSignal<int> FUNDS_CHANGED = new();
+        
+        private static readonly StaticFieldsInvoker CLEAR_LISTENERS = new(typeof(GameSignals), "ClearListeners");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() {
+            CLEAR_LISTENERS.Execute();
+        }
+    }
+}

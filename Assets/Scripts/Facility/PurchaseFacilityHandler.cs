@@ -1,0 +1,36 @@
+﻿using Common;
+using TMPro;
+using UnityEngine;
+
+namespace Game {
+    public class PurchaseFacilityHandler : MonoBehaviour {
+        [SerializeField]
+        private Facility facility;
+
+        [SerializeField]
+        private TMP_Text priceLabel;
+
+        private void Awake() {
+            Assertion.NotNull(this.facility);
+            Assertion.NotNull(this.priceLabel);
+
+            this.priceLabel.text = TextUtils.AsCommaSeparated(this.facility.PurchasePrice);
+            
+            // Show only when the facility is not yet purchased
+            this.gameObject.SetActive(!this.facility.IsPurchased);
+        }
+
+        // Used as UI handler
+        public void Buy() {
+            if (!GameQueries.CAN_AFFORD.Execute(this.facility.PurchasePrice)) {
+                return; // Can't afford
+            }
+            
+            GameSignals.SPEND_FUNDS.Dispatch(this.facility.PurchasePrice);
+            this.facility.LevelUp();
+            
+            // Hide since the facility is already purchased
+            this.gameObject.SetActive(false);
+        }
+    }
+}

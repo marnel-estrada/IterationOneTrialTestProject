@@ -1,0 +1,17 @@
+﻿using System;
+using UnityEngine;
+
+namespace Game {
+    [Serializable]
+    public struct LevelGrowth {
+        public int initial;
+        public float coefficient;
+
+        public LevelGrowth(int initial, float coefficient) {
+            this.initial = initial;
+            this.coefficient = coefficient;
+        }
+
+        public float ValueAt(int level) => this.initial * Mathf.Pow(this.coefficient, level);
+    }
+}
