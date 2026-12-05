@@ -1,4 +1,5 @@
-﻿using Common;
+﻿using System;
+using Common;
 using UnityEngine;
 
 namespace Game {
@@ -8,6 +9,9 @@ namespace Game {
 
         [SerializeField]
         private GameObject[] levelViews;
+
+        [SerializeField]
+        private GameObject[] staffList;
 
         private int level;
 
@@ -28,6 +32,23 @@ namespace Game {
             this.levelViews[this.level].SetActive(false);
             ++this.level;
             this.levelViews[this.level].SetActive(true);
+        }
+
+        public void ActivateStaff(int count) {
+            for (int i = 0; i < count; i++) {
+                if (i >= this.staffList.Length) {
+                    throw new Exception("Not enough staff specified."); // Already pass the specified staff
+                }
+
+                GameObject staffGo = this.staffList[i];
+                staffGo.SetActive(true);
+                
+                // Start the behaviour if it exists
+                Behaviour behaviour = staffGo.GetComponent<Behaviour>();
+                if (behaviour) {
+                    behaviour.StartBehaviour();
+                }
+            }
         }
     }
 }

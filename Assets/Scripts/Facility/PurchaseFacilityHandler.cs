@@ -28,6 +28,7 @@ namespace Game {
             
             GameSignals.SPEND_FUNDS.Dispatch(this.facility.PurchasePrice);
             this.facility.LevelUp();
+            this.facility.ActivateStaff(1); // Activate at least 1 staff
             
             // Hide since the facility is already purchased
             this.gameObject.SetActive(false);
