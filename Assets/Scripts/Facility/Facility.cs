@@ -13,7 +13,11 @@ namespace Game {
         [SerializeField]
         private GameObject[] staffList;
 
+        [SerializeField]
+        private GameObject[] customerSlotObjects;
+
         private int level;
+        private int customerSlotCount;
 
         private void Awake() {
             Assertion.NotNull(this.data);
@@ -48,6 +52,14 @@ namespace Game {
                 if (behaviour) {
                     behaviour.StartBehaviour();
                 }
+            }
+        }
+
+        public void IncrementSlotCount() {
+            ++this.customerSlotCount;
+
+            for (int i = 0; i < this.customerSlotObjects.Length; i++) {
+                this.customerSlotObjects[i].SetActive(i < this.customerSlotCount);
             }
         }
     }
