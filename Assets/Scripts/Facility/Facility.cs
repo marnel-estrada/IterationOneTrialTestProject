@@ -44,7 +44,7 @@ namespace Game {
                 staffGo.SetActive(true);
                 
                 // Start the behaviour if it exists
-                Behaviour behaviour = staffGo.GetComponent<Behaviour>();
+                BehaviourComponent behaviour = staffGo.GetComponent<BehaviourComponent>();
                 if (behaviour) {
                     behaviour.StartBehaviour();
                 }

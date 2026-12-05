@@ -4,7 +4,7 @@ using Common.Fsm.Action;
 using UnityEngine;
 
 namespace Game {
-    public class BarStaffBehaviour : Behaviour {
+    public class BarStaffBehaviour : BehaviourComponent {
         [SerializeField]
         private float localXExtent = 4.8f;
 
