@@ -13,6 +13,7 @@ namespace Game {
             
             // Signal listeners
             GameSignals.SPEND_FUNDS.AddListener(SpendFunds);
+            GameSignals.ADD_FUNDS.AddListener(AddFunds);
             
             // Query providers
             GameQueries.GET_FUNDS.RegisterProvider(_ => this.currentFunds);
@@ -27,6 +28,11 @@ namespace Game {
             this.currentFunds -= amount;
             Assertion.IsTrue(this.currentFunds >= 0);
             
+            GameSignals.FUNDS_CHANGED.Dispatch(this.currentFunds);
+        }
+
+        private void AddFunds(int amount) {
+            this.currentFunds += amount;
             GameSignals.FUNDS_CHANGED.Dispatch(this.currentFunds);
         }
 

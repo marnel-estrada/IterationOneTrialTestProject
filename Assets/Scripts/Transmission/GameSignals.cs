@@ -5,6 +5,9 @@ using UnityEngine;
 namespace Game {
     public static class GameSignals {
         public static readonly TypedSignal<int> SPEND_FUNDS = new();
+        public static readonly TypedSignal<int> ADD_FUNDS = new();
+
+        public static readonly TypedSignal<ShowGainedFunds> SHOW_GAINED_FUNDS = new();
         
         // The parameter here is the current funds
         public static readonly TypedSignal<int> FUNDS_CHANGED = new();

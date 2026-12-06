@@ -52,6 +52,9 @@ namespace Game {
 
         // How long a drink takes at the facility's current level
         public float DrinkDuration => this.facility.Data.timeGrowth.ValueAt(this.facility.Level);
+
+        // Funds earned per finished drink at the facility's current level
+        private int DrinkProfit => Mathf.FloorToInt(this.facility.Data.profitGrowth.ValueAt(this.facility.Level));
         
         // Events
         private const string RESERVEE_RESOLVED = "ReserveeResolved";
@@ -115,6 +118,11 @@ namespace Game {
                     Assertion.IsTrue(this.occupant.IsSome);
                     CustomerBehaviour behaviour = this.occupant.ValueOrError().GetRequiredComponent<CustomerBehaviour>();
                     behaviour.MarkHasDrank();
+
+                    // Earn the drink's profit and show it over the slot
+                    int profit = this.DrinkProfit;
+                    GameSignals.ADD_FUNDS.Dispatch(profit);
+                    GameSignals.SHOW_GAINED_FUNDS.Dispatch(new ShowGainedFunds(this.worldUiRoot.transform, profit));
                 }));
 
                 waitDrinkFinished.AddAction(wait);
