@@ -25,17 +25,34 @@ namespace Game {
 
         [SerializeField]
         private Button profitUpgradeButton;
-        
+
+        [SerializeField]
+        private TMP_Text currentTimeLabel;
+
+        [SerializeField]
+        private TMP_Text timeEffectLabel;
+
+        [SerializeField]
+        private TMP_Text timeUpgradePriceLabel;
+
+        [SerializeField]
+        private Button timeUpgradeButton;
+
         private WorldToRectTransform worldToRect;
 
         // The object the panel was opened for. Taps on it keep the panel open.
         private Transform target;
 
         private readonly FormattedText profitEffectText = new("+{0}", 1);
-        
+
+        // No "+": the time difference is negative (faster) and already carries its sign
+        private readonly FormattedText currentTimeText = new("{0}s", 1);
+        private readonly FormattedText timeEffectText = new("{0}s", 1);
+
         // Cached so adding and removing the listeners doesn't allocate a delegate each time
         private TypedSignal<WorldTapped>.SignalListener onWorldTapped;
         private TypedSignal<Facility>.SignalListener onFacilityPurchased;
+        private TypedSignal<int>.SignalListener onFundsChanged;
 
         private void Awake() {
             Assertion.NotNull(this.facility);
@@ -43,6 +60,10 @@ namespace Game {
             Assertion.NotNull(this.profitEffectLabel);
             Assertion.NotNull(this.profitUpgradePriceLabel);
             Assertion.NotNull(this.profitUpgradeButton);
+            Assertion.NotNull(this.currentTimeLabel);
+            Assertion.NotNull(this.timeEffectLabel);
+            Assertion.NotNull(this.timeUpgradePriceLabel);
+            Assertion.NotNull(this.timeUpgradeButton);
 
             this.worldToRect = this.GetRequiredComponent<WorldToRectTransform>();
 
@@ -54,7 +75,8 @@ namespace Game {
             this.onFacilityPurchased = OnFacilityPurchased;
             GameSignals.FACILITY_PURCHASED.AddListener(this.onFacilityPurchased);
             
-            GameSignals.FUNDS_CHANGED.AddListener(OnFundsChanged);
+            this.onFundsChanged = OnFundsChanged;
+            GameSignals.FUNDS_CHANGED.AddListener(this.onFundsChanged);
 
             // The panel is active in the scene only so Awake() registers the listeners at load.
             // Hidden right away, before the first frame renders.
@@ -64,7 +86,13 @@ namespace Game {
         private void OnDestroy() {
             GameSignals.WORLD_TAPPED.RemoveListener(this.onWorldTapped);
             GameSignals.FACILITY_PURCHASED.RemoveListener(this.onFacilityPurchased);
+            GameSignals.FUNDS_CHANGED.RemoveListener(this.onFundsChanged);
         }
+
+        // Floored the same way for the label, the button state and the purchase
+        private int ProfitPrice => Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.ProfitLevel));
+
+        private int TimePrice => Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.TimeLevel));
 
         public void Open(Transform target) {
             Assertion.NotNull(target);
@@ -110,15 +138,27 @@ namespace Game {
             
             this.profitEffectLabel.text = this.profitEffectText.ToString();
 
-            int profitPrice = Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(profitLevel));
-            this.profitUpgradePriceLabel.text = TextUtils.AsCommaSeparated(profitPrice);
+            this.profitUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.ProfitPrice);
+
+            int timeLevel = this.facility.TimeLevel;
+
+            float currentTime = this.facility.Data.timeGrowth.ValueAt(timeLevel);
+            this.currentTimeText.SetParameter(0, TextUtils.AsCommaSeparated(currentTime));
+            this.currentTimeLabel.text = this.currentTimeText.ToString();
+
+            // Float difference: time steps are fractions of a second
+            float timeDifference = this.facility.Data.timeGrowth.NextLevelDifference(timeLevel);
+            this.timeEffectText.SetParameter(0, TextUtils.AsCommaSeparated(timeDifference));
+            this.timeEffectLabel.text = this.timeEffectText.ToString();
+
+            this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.TimePrice);
 
             UpdateButtons();
         }
 
         private void UpdateButtons() {
-            int profitPrice = Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.ProfitLevel));
-            this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(profitPrice);
+            this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.ProfitPrice);
+            this.timeUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.TimePrice);
         }
 
         private void OnFundsChanged(int currentFunds) {
@@ -127,14 +167,27 @@ namespace Game {
 
         // Used as UI handler
         public void UpgradeProfit() {
-            int profitPrice = Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.ProfitLevel));
+            int profitPrice = this.ProfitPrice;
             if (!GameQueries.CAN_AFFORD.Execute(profitPrice)) {
                 return; // Can't afford
             }
-            
+
             GameSignals.SPEND_FUNDS.Dispatch(profitPrice);
-            
+
             this.facility.LevelUpProfit();
+            UpdateView();
+        }
+
+        // Used as UI handler
+        public void UpgradeTime() {
+            int timePrice = this.TimePrice;
+            if (!GameQueries.CAN_AFFORD.Execute(timePrice)) {
+                return; // Can't afford
+            }
+
+            GameSignals.SPEND_FUNDS.Dispatch(timePrice);
+
+            this.facility.LevelUpTime();
             UpdateView();
         }
     }

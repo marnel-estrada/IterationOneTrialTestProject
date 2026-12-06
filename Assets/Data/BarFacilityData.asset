@@ -21,5 +21,5 @@ MonoBehaviour:
     initial: 20
     coefficient: 1.09
   timeGrowth:
-    initial: 5
+    initial: 6
     coefficient: 0.95
