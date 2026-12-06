@@ -57,6 +57,7 @@ namespace Game {
 
         // Initial state
         private const string IDLE = "Idle";
+        private const string MOVE = "Move";
 
         public CustomerRoamFsmAction(FsmState owner, GameObject agentGo, float idleDurationMin,
             float idleDurationMax, float roamRadius, float maxSpeed, float servingVisitChance) : base(owner) {
@@ -90,7 +91,7 @@ namespace Game {
         private void PrepareFsm() {
             // States
             FsmState idle = this.fsm.AddState(IDLE);
-            FsmState move = this.fsm.AddState("Move");
+            FsmState move = this.fsm.AddState(MOVE);
 
             // Actions
             // Idle
@@ -218,7 +219,7 @@ namespace Game {
         public override void OnEnter() {
             // A move cut short by a drink must not make the next idle face an old counter
             this.visitedServingPoint = null;
-            this.fsm.Start(IDLE);
+            this.fsm.Start(MOVE);
         }
 
         public override void OnUpdate() {
