@@ -89,11 +89,6 @@ namespace Game {
             GameSignals.FUNDS_CHANGED.RemoveListener(this.onFundsChanged);
         }
 
-        // Floored the same way for the label, the button state and the purchase
-        private int ProfitPrice => Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.ProfitLevel));
-
-        private int TimePrice => Mathf.FloorToInt(this.facility.Data.costGrowth.ValueAt(this.facility.TimeLevel));
-
         public void Open(Transform target) {
             Assertion.NotNull(target);
             this.target = target;
@@ -138,7 +133,7 @@ namespace Game {
             
             this.profitEffectLabel.text = this.profitEffectText.ToString();
 
-            this.profitUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.ProfitPrice);
+            this.profitUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.ProfitUpgradePrice);
 
             int timeLevel = this.facility.TimeLevel;
 
@@ -151,14 +146,14 @@ namespace Game {
             this.timeEffectText.SetParameter(0, TextUtils.AsCommaSeparated(timeDifference));
             this.timeEffectLabel.text = this.timeEffectText.ToString();
 
-            this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.TimePrice);
+            this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.TimeUpgradePrice);
 
             UpdateButtons();
         }
 
         private void UpdateButtons() {
-            this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.ProfitPrice);
-            this.timeUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.TimePrice);
+            this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.ProfitUpgradePrice);
+            this.timeUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.TimeUpgradePrice);
         }
 
         private void OnFundsChanged(int currentFunds) {
@@ -167,7 +162,7 @@ namespace Game {
 
         // Used as UI handler
         public void UpgradeProfit() {
-            int profitPrice = this.ProfitPrice;
+            int profitPrice = this.facility.ProfitUpgradePrice;
             if (!GameQueries.CAN_AFFORD.Execute(profitPrice)) {
                 return; // Can't afford
             }
@@ -180,7 +175,7 @@ namespace Game {
 
         // Used as UI handler
         public void UpgradeTime() {
-            int timePrice = this.TimePrice;
+            int timePrice = this.facility.TimeUpgradePrice;
             if (!GameQueries.CAN_AFFORD.Execute(timePrice)) {
                 return; // Can't afford
             }

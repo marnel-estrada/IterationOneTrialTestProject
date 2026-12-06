@@ -17,6 +17,12 @@ namespace Game {
 
         // Dispatched after a facility is purchased and set up. The parameter is the purchased facility.
         public static readonly TypedSignal<Facility> FACILITY_PURCHASED = new();
+
+        // Dispatched after a facility's profit or time level changes, so prices read the new level
+        public static readonly TypedSignal<Facility> FACILITY_UPGRADED = new();
+
+        // Dispatched after a facility switches to its next look, including the first purchase
+        public static readonly TypedSignal<Facility> FACILITY_LOOK_CHANGED = new();
         
         private static readonly StaticFieldsInvoker CLEAR_LISTENERS = new(typeof(GameSignals), "ClearListeners");
 

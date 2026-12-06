@@ -24,6 +24,9 @@ namespace Game {
         private MaterialPropertyBlock propertyBlock;
         private CountdownTimer timer;
 
+        // Color of the current flash: highlightColor for taps, or the one passed to Flash()
+        private Color activeColor;
+
         private void Awake() {
             Assertion.NotNull(this.modelRoot);
             Assertion.IsTrue(this.duration > 0);
@@ -37,7 +40,14 @@ namespace Game {
         }
 
         public void Highlight() {
-            this.timer.Reset(this.duration);
+            Flash(this.highlightColor, this.duration);
+        }
+
+        // A flash with its own color and duration, e.g. a stronger one for celebrations
+        public void Flash(Color color, float flashDuration) {
+            Assertion.IsTrue(flashDuration > 0);
+            this.activeColor = color;
+            this.timer.Reset(flashDuration);
             this.enabled = true;
         }
 
@@ -52,7 +62,7 @@ namespace Game {
 
             // Fades out, easing so the flash reads strongest right at the tap
             float remaining = 1 - this.timer.GetRatio();
-            Color color = this.highlightColor;
+            Color color = this.activeColor;
             color.a *= remaining * remaining;
 
             this.propertyBlock.SetColor(HIGHLIGHT_COLOR, color);

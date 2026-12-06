@@ -26,7 +26,8 @@ namespace Game {
         private void Awake() {
             Assertion.NotNull(this.data);
             Assertion.IsTrue(this.levelViews.Length > 0);
-            
+            Assertion.IsTrue(this.data.upgradesPerLook > 0);
+
             // Activate the initial level view
             this.levelViews[this.level].SetActive(true);
         }
@@ -44,18 +45,52 @@ namespace Game {
 
         public int TimeLevel => this.timeLevel;
 
+        // Floored once here so the panel, the indicator and the purchase always agree
+        public int ProfitUpgradePrice => Mathf.FloorToInt(this.data.costGrowth.ValueAt(this.profitLevel));
+
+        public int TimeUpgradePrice => Mathf.FloorToInt(this.data.costGrowth.ValueAt(this.timeLevel));
+
+        public bool CanAffordAnyUpgrade => this.IsPurchased
+            && (GameQueries.CAN_AFFORD.Execute(this.ProfitUpgradePrice)
+                || GameQueries.CAN_AFFORD.Execute(this.TimeUpgradePrice));
+
+        // Profit and time upgrades bought after purchase. Purchase sets both levels to 1, so it doesn't count.
+        public int UpgradeCount => this.IsPurchased ? (this.profitLevel - 1) + (this.timeLevel - 1) : 0;
+
+        public bool IsMaxLook => this.level >= this.levelViews.Length - 1;
+
         public void LevelUp() {
+            Assertion.IsTrue(!this.IsMaxLook); // No view past the last one
             this.levelViews[this.level].SetActive(false);
             ++this.level;
             this.levelViews[this.level].SetActive(true);
+
+            // Covers both the first purchase and later look changes
+            GameSignals.FACILITY_LOOK_CHANGED.Dispatch(this);
         }
 
         public void LevelUpProfit() {
             ++this.profitLevel;
+            UpdateLook();
+            GameSignals.FACILITY_UPGRADED.Dispatch(this);
         }
 
         public void LevelUpTime() {
             ++this.timeLevel;
+            UpdateLook();
+            GameSignals.FACILITY_UPGRADED.Dispatch(this);
+        }
+
+        // Moves to the next look every upgradesPerLook upgrades, capped at the last view
+        private void UpdateLook() {
+            if (!this.IsPurchased) {
+                return;
+            }
+
+            int targetLevel = Mathf.Min(1 + this.UpgradeCount / this.data.upgradesPerLook, this.levelViews.Length - 1);
+            while (this.level < targetLevel) {
+                LevelUp();
+            }
         }
 
         public void ActivateStaff(int count) {

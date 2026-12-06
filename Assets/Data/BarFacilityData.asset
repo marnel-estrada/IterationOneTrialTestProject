@@ -19,7 +19,7 @@ MonoBehaviour:
     coefficient: 1.04
   profitGrowth:
     initial: 20
-    coefficient: 1.09
+    coefficient: 1.08
   timeGrowth:
     initial: 6
     coefficient: 0.95
