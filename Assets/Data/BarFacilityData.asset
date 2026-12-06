@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ca14d3539a543b6af561ea54b3b1e3f, type: 3}
   m_Name: BarFacilityData
   m_EditorClassIdentifier: Assembly-CSharp::Game.FacilityData
+  name: Bar
   purchasePrice: 5000
   costGrowth:
     initial: 50
     coefficient: 1.04
   profitGrowth:
     initial: 20
-    coefficient: 1.024
+    coefficient: 1.09
   timeGrowth:
-    initial: 7.1
+    initial: 5
     coefficient: 0.95

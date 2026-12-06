@@ -32,6 +32,9 @@ namespace Game {
             this.facility.LevelUpTime();
             this.facility.ActivateStaff(1); // Activate at least 1 staff
             this.facility.IncrementSlotCount();
+
+            // After all level ups so listeners read the purchased state (ProfitLevel is 1 here)
+            GameSignals.FACILITY_PURCHASED.Dispatch(this.facility);
             
             // Hide since the facility is already purchased
             this.gameObject.SetActive(false);

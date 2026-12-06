@@ -14,6 +14,9 @@ namespace Game {
 
         // Dispatched on every world tap (not over UI, not a drag), after the tapped object's Tap()
         public static readonly TypedSignal<WorldTapped> WORLD_TAPPED = new();
+
+        // Dispatched after a facility is purchased and set up. The parameter is the purchased facility.
+        public static readonly TypedSignal<Facility> FACILITY_PURCHASED = new();
         
         private static readonly StaticFieldsInvoker CLEAR_LISTENERS = new(typeof(GameSignals), "ClearListeners");
 
