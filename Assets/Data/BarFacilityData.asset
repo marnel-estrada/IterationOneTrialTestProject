@@ -24,6 +24,6 @@ MonoBehaviour:
     initial: 6
     coefficient: 0.95
   slotCostGrowth:
-    initial: 250
-    coefficient: 1.5
+    initial: 60
+    coefficient: 2.5
   upgradesPerLook: 10
