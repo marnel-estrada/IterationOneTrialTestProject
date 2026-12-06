@@ -13,5 +13,7 @@ namespace Game {
         }
 
         public float ValueAt(int level) => this.initial * Mathf.Pow(this.coefficient, level);
+
+        public float NextLevelDifference(int level) => ValueAt(level + 1) - ValueAt(level);
     }
 }

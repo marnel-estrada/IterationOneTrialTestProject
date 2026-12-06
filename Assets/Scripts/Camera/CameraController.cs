@@ -10,6 +10,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using Debug = UnityEngine.Debug;
+using Game;
 
 namespace I1.Camera
 {
@@ -64,6 +65,11 @@ namespace I1.Camera
         [SerializeField] private bool panningEnabled;
         [SerializeField] private bool zoomEnabled;
         [SerializeField] private bool clickEnabled;
+
+        [Tooltip("Layers that tap raycasts can hit.")]
+        [SerializeField] private LayerMask tapLayers;
+
+        [SerializeField] private float tapMaxDistance = 500f;
         
         [SerializeField] private float radiusSmoothTime;
         [SerializeField] private float positionSmoothTime;
@@ -283,9 +289,24 @@ namespace I1.Camera
         
         private void HandleClicked()
         {
-            if (inputTracker.ClickedInput(out var clickPos))
+            if (clickEnabled && inputTracker.ClickedInput(out var clickPos))
             {
-                // TODO: N/A
+                Transform tapped = null;
+
+                // Triggers are included so tap areas can be trigger colliders that never block agents
+                var ray = mainCamera.ScreenPointToRay(clickPos);
+                if (Physics.Raycast(ray, out var hit, tapMaxDistance, tapLayers, QueryTriggerInteraction.Collide))
+                {
+                    var tappable = hit.collider.GetComponentInParent<ITappable>();
+                    if (tappable != null)
+                    {
+                        tappable.Tap();
+                        tapped = ((Component)tappable).transform;
+                    }
+                }
+
+                // Sent after Tap() so a panel opened by this tap sees it as a tap on its own target
+                GameSignals.WORLD_TAPPED.Dispatch(new WorldTapped(tapped));
             }
         }
         

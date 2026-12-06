@@ -3,6 +3,8 @@
 namespace Game {
     [CreateAssetMenu(fileName = "FacilityData", menuName = "Game/FacilityData", order = 0)]
     public class FacilityData : ScriptableObject {
+        public string name = "Bar";
+        
         public int purchasePrice = 5000;
 
         public LevelGrowth costGrowth = new(50, 1.04f);

@@ -11,6 +11,9 @@ namespace Game {
         
         // The parameter here is the current funds
         public static readonly TypedSignal<int> FUNDS_CHANGED = new();
+
+        // Dispatched on every world tap (not over UI, not a drag), after the tapped object's Tap()
+        public static readonly TypedSignal<WorldTapped> WORLD_TAPPED = new();
         
         private static readonly StaticFieldsInvoker CLEAR_LISTENERS = new(typeof(GameSignals), "ClearListeners");
 
