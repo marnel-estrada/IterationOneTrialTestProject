@@ -28,10 +28,13 @@ namespace Game {
             
             GameSignals.SPEND_FUNDS.Dispatch(this.facility.PurchasePrice);
             this.facility.LevelUp();
+            this.facility.ActivateStaff(1); // Activate at least 1 staff
+
+            // While these three set their levels to 1, UpgradeCount is briefly negative. Harmless: the look only
+            // moves forward, and integer division keeps the target look at 1.
+            this.facility.LevelUpCustomerSlots();
             this.facility.LevelUpProfit();
             this.facility.LevelUpTime();
-            this.facility.ActivateStaff(1); // Activate at least 1 staff
-            this.facility.IncrementSlotCount();
 
             // After all level ups so listeners read the purchased state (ProfitLevel is 1 here)
             GameSignals.FACILITY_PURCHASED.Dispatch(this.facility);

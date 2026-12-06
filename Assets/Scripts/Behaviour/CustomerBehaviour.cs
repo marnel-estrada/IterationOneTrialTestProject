@@ -113,13 +113,20 @@ namespace Game {
         
         public bool HasDrank => this.hasDrank;
 
+        // Free to be booked by a slot: hasn't drunk recently and isn't already booked or drinking
+        public bool IsAvailableForDrink => !this.hasDrank && this.customerSlot.IsNone;
+
         public void MarkHasDrank() {
             this.hasDrank = true;
             this.resetHasDrankTimer.Reset();
+
+            // Booking ends with the drink. The step-away action keeps its own slot reference.
+            this.customerSlot = Option<GameObject>.NONE;
         }
 
         public void SetDrinkSlot(GameObject customerSlot) {
             Assertion.NotNull(customerSlot);
+            Assertion.IsTrue(this.customerSlot.IsNone); // A booked customer must never be booked again
             this.customerSlot = Option<GameObject>.AsOption(customerSlot);
             BarCustomerSlot slot = customerSlot.GetRequiredComponent<BarCustomerSlot>();
             this.drinkAction.Init(slot);

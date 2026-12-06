@@ -38,6 +38,18 @@ namespace Game {
         [SerializeField]
         private Button timeUpgradeButton;
 
+        [SerializeField]
+        private TMP_Text currentSlotsLabel;
+
+        [SerializeField]
+        private TMP_Text slotEffectLabel;
+
+        [SerializeField]
+        private TMP_Text slotUpgradePriceLabel;
+
+        [SerializeField]
+        private Button slotUpgradeButton;
+
         private WorldToRectTransform worldToRect;
 
         // The object the panel was opened for. Taps on it keep the panel open.
@@ -48,6 +60,8 @@ namespace Game {
         // No "+": the time difference is negative (faster) and already carries its sign
         private readonly FormattedText currentTimeText = new("{0}s", 1);
         private readonly FormattedText timeEffectText = new("{0}s", 1);
+
+        private readonly FormattedText currentSlotsText = new("{0}/{1}", 2);
 
         // Cached so adding and removing the listeners doesn't allocate a delegate each time
         private TypedSignal<WorldTapped>.SignalListener onWorldTapped;
@@ -64,6 +78,10 @@ namespace Game {
             Assertion.NotNull(this.timeEffectLabel);
             Assertion.NotNull(this.timeUpgradePriceLabel);
             Assertion.NotNull(this.timeUpgradeButton);
+            Assertion.NotNull(this.currentSlotsLabel);
+            Assertion.NotNull(this.slotEffectLabel);
+            Assertion.NotNull(this.slotUpgradePriceLabel);
+            Assertion.NotNull(this.slotUpgradeButton);
 
             this.worldToRect = this.GetRequiredComponent<WorldToRectTransform>();
 
@@ -148,12 +166,26 @@ namespace Game {
 
             this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.TimeUpgradePrice);
 
+            this.currentSlotsText.SetParameter(0, TextUtils.AsCommaSeparated(this.facility.CustomerSlotCountLevel));
+            this.currentSlotsText.SetParameter(1, TextUtils.AsCommaSeparated(this.facility.MaxCustomerSlots));
+            this.currentSlotsLabel.text = this.currentSlotsText.ToString();
+
+            if (this.facility.IsMaxCustomerSlots) {
+                this.slotEffectLabel.text = "MAX";
+                this.slotUpgradePriceLabel.text = "-";
+            } else {
+                this.slotEffectLabel.text = "+1"; // Each level unlocks one slot
+                this.slotUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.CustomerSlotUpgradePrice);
+            }
+
             UpdateButtons();
         }
 
         private void UpdateButtons() {
             this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.ProfitUpgradePrice);
             this.timeUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.TimeUpgradePrice);
+            this.slotUpgradeButton.interactable = !this.facility.IsMaxCustomerSlots
+                && GameQueries.CAN_AFFORD.Execute(this.facility.CustomerSlotUpgradePrice);
         }
 
         private void OnFundsChanged(int currentFunds) {
@@ -183,6 +215,23 @@ namespace Game {
             GameSignals.SPEND_FUNDS.Dispatch(timePrice);
 
             this.facility.LevelUpTime();
+            UpdateView();
+        }
+
+        // Used as UI handler
+        public void UpgradeCustomerSlots() {
+            if (this.facility.IsMaxCustomerSlots) {
+                return; // All slots unlocked
+            }
+
+            int slotPrice = this.facility.CustomerSlotUpgradePrice;
+            if (!GameQueries.CAN_AFFORD.Execute(slotPrice)) {
+                return; // Can't afford
+            }
+
+            GameSignals.SPEND_FUNDS.Dispatch(slotPrice);
+
+            this.facility.LevelUpCustomerSlots();
             UpdateView();
         }
     }

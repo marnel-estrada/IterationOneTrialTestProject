@@ -29,7 +29,7 @@ namespace Game {
 
         private readonly Fsm fsm = new(nameof(BarCustomerSlot));
 
-        private static readonly HasNotDrankCondition HAS_NOT_DRANK = new();
+        private static readonly AvailableForDrinkCondition AVAILABLE_FOR_DRINK = new();
 
         private SortedCustomersHandler sortedCustomersHandler;
 
@@ -76,7 +76,7 @@ namespace Game {
                 // Tried on enter and retried every update until a customer is found. Customers spawn in
                 // CustomersHandler.Start(), which can run after this slot is enabled.
                 FsmDelegateAction.FsmActionRoutine tryResolve = delegate(FsmState owner) {
-                    GameObject customer = this.sortedCustomersHandler.ResolveNearest(HAS_NOT_DRANK);
+                    GameObject customer = this.sortedCustomersHandler.ResolveNearest(AVAILABLE_FOR_DRINK);
                     if (!customer) {
                         return;
                     }
@@ -174,10 +174,10 @@ namespace Game {
             this.fsm.SendEvent(CLEARED);
         }
         
-        // Only customers that haven't had a drink yet can reserve the slot
-        private sealed class HasNotDrankCondition : ICondition<GameObject> {
+        // Only customers that are free (not drunk recently, not booked by another slot) can reserve the slot
+        private sealed class AvailableForDrinkCondition : ICondition<GameObject> {
             public bool IsMet(GameObject customer) {
-                return customer.TryGetComponent(out CustomerBehaviour behaviour) && !behaviour.HasDrank;
+                return customer.TryGetComponent(out CustomerBehaviour behaviour) && behaviour.IsAvailableForDrink;
             }
         }
     }

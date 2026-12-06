@@ -18,7 +18,7 @@ namespace Game {
 
         // Note that this is the whole level of the facility (changes look)
         private int level;
-        private int customerSlotCount;
+        private int customerSlotCountLevel;
 
         private int profitLevel;
         private int timeLevel;
@@ -50,12 +50,23 @@ namespace Game {
 
         public int TimeUpgradePrice => Mathf.FloorToInt(this.data.costGrowth.ValueAt(this.timeLevel));
 
+        public int CustomerSlotCountLevel => this.customerSlotCountLevel;
+
+        public int MaxCustomerSlots => this.customerSlotObjects.Length;
+
+        public bool IsMaxCustomerSlots => this.customerSlotCountLevel >= this.customerSlotObjects.Length;
+
+        public int CustomerSlotUpgradePrice => Mathf.FloorToInt(this.data.slotCostGrowth.ValueAt(this.customerSlotCountLevel));
+
         public bool CanAffordAnyUpgrade => this.IsPurchased
             && (GameQueries.CAN_AFFORD.Execute(this.ProfitUpgradePrice)
-                || GameQueries.CAN_AFFORD.Execute(this.TimeUpgradePrice));
+                || GameQueries.CAN_AFFORD.Execute(this.TimeUpgradePrice)
+                || (!this.IsMaxCustomerSlots && GameQueries.CAN_AFFORD.Execute(this.CustomerSlotUpgradePrice)));
 
-        // Profit and time upgrades bought after purchase. Purchase sets both levels to 1, so it doesn't count.
-        public int UpgradeCount => this.IsPurchased ? (this.profitLevel - 1) + (this.timeLevel - 1) : 0;
+        // Profit, time and seat upgrades bought after purchase. Purchase sets all three levels to 1, so it doesn't count.
+        public int UpgradeCount => this.IsPurchased
+            ? (this.profitLevel - 1) + (this.timeLevel - 1) + (this.customerSlotCountLevel - 1)
+            : 0;
 
         public bool IsMaxLook => this.level >= this.levelViews.Length - 1;
 
@@ -110,12 +121,17 @@ namespace Game {
             }
         }
 
-        public void IncrementSlotCount() {
-            ++this.customerSlotCount;
+        // Replaces IncrementSlotCount(). Each level unlocks the next customer slot.
+        public void LevelUpCustomerSlots() {
+            Assertion.IsTrue(!this.IsMaxCustomerSlots); // No slot object past the last one
+            ++this.customerSlotCountLevel;
 
             for (int i = 0; i < this.customerSlotObjects.Length; i++) {
-                this.customerSlotObjects[i].SetActive(i < this.customerSlotCount);
+                this.customerSlotObjects[i].SetActive(i < this.customerSlotCountLevel);
             }
+
+            UpdateLook();
+            GameSignals.FACILITY_UPGRADED.Dispatch(this);
         }
     }
 }
