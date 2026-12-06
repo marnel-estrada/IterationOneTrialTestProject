@@ -1,9 +1,10 @@
-﻿using Common;
+﻿using System.Collections.Generic;
+using Common;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace Game {
-    public class CustomerSpawnHandler : MonoBehaviour {
+    public class CustomersHandler : MonoBehaviour {
         [SerializeField]
         private GameObject customerPrefab;
 
@@ -23,6 +24,8 @@ namespace Game {
 
         // How far a random point may be snapped to reach the NavMesh
         private const float SAMPLE_RADIUS = 2.0f;
+
+        private readonly List<Transform> customerTransforms = new(50);
 
         private void Awake() {
             Assertion.NotNull(this.customerPrefab);
@@ -52,7 +55,8 @@ namespace Game {
                 }
 
                 Quaternion rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0);
-                Instantiate(this.customerPrefab, position, rotation, this.transform);
+                GameObject instanceGo = Instantiate(this.customerPrefab, position, rotation, this.transform);
+                this.customerTransforms.Add(instanceGo.transform);
                 ++spawned;
             }
 
@@ -75,6 +79,38 @@ namespace Game {
 
             position = default;
             return false;
+        }
+
+        // Returns the customer closest to startingPosition that meets the condition, or null if none does
+        public GameObject ResolveNearestCustomer(Vector3 referencePosition, ICondition<GameObject> condition) {
+            Assertion.NotNull(condition);
+
+            GameObject nearest = null;
+            float nearestSqrDistance = float.MaxValue;
+
+            for (int i = 0; i < this.customerTransforms.Count; ++i) {
+                Transform customerTransform = this.customerTransforms[i];
+                if (!customerTransform) {
+                    // Customer was destroyed but is still in the list
+                    continue;
+                }
+
+                // Distance check first so the condition only runs on customers that would be closer
+                float sqrDistance = (customerTransform.position - referencePosition).sqrMagnitude;
+                if (sqrDistance >= nearestSqrDistance) {
+                    continue;
+                }
+
+                GameObject customer = customerTransform.gameObject;
+                if (!condition.IsMet(customer)) {
+                    continue;
+                }
+
+                nearest = customer;
+                nearestSqrDistance = sqrDistance;
+            }
+
+            return nearest;
         }
     }
 }

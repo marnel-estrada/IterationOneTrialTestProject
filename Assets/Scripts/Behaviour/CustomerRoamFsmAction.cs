@@ -12,21 +12,13 @@ namespace Game {
         private readonly Transform agentTransform;
         private readonly NavMeshAgent navAgent;
         private readonly NavMeshMover mover;
-        private readonly Animator animator;
-        private readonly CharacterView characterView;
+        private readonly CustomerAnimation customerAnimation;
 
         private readonly float idleDurationMin;
         private readonly float idleDurationMax;
         private readonly float roamRadius;
 
-        // Movement speed (units/sec) at which the walk clip looks correct at Animator.speed = 1
-        private readonly float walkAnimationSpeed;
-
         private readonly Fsm fsm = new(nameof(CustomerRoamFsmAction));
-
-        private static readonly int IDLE_TRIGGER = Animator.StringToHash("Idle");
-        private static readonly int MALE_WALK_TRIGGER = Animator.StringToHash("MaleWalk");
-        private static readonly int FEMALE_WALK_TRIGGER = Animator.StringToHash("FemaleWalk");
 
         // Random picks to try per Move before giving up and idling again
         private const int MAX_DESTINATION_ATTEMPTS = 8;
@@ -45,22 +37,19 @@ namespace Game {
         private const string IDLE = "Idle";
 
         public CustomerRoamFsmAction(FsmState owner, GameObject agentGo, float idleDurationMin,
-            float idleDurationMax, float roamRadius, float maxSpeed, float walkAnimationSpeed) : base(owner) {
+            float idleDurationMax, float roamRadius, float maxSpeed) : base(owner) {
             this.agentTransform = agentGo.transform;
             this.navAgent = agentGo.GetRequiredComponent<NavMeshAgent>();
             this.mover = agentGo.GetRequiredComponent<NavMeshMover>();
-            this.animator = agentGo.GetRequiredComponent<Animator>();
-            this.characterView = agentGo.GetRequiredComponent<CharacterView>();
+            this.customerAnimation = agentGo.GetRequiredComponent<CustomerAnimation>();
 
             this.idleDurationMin = idleDurationMin;
             this.idleDurationMax = idleDurationMax;
             this.roamRadius = roamRadius;
-            this.walkAnimationSpeed = walkAnimationSpeed;
 
             Assertion.IsTrue(this.idleDurationMin <= this.idleDurationMax);
             Assertion.IsTrue(this.roamRadius > 0);
             Assertion.IsTrue(maxSpeed > 0);
-            Assertion.IsTrue(this.walkAnimationSpeed > 0); // Avoid divide by zero
 
             // Rotation is driven manually so it always matches the movement direction
             this.navAgent.updateRotation = false;
@@ -82,8 +71,7 @@ namespace Game {
                 // Action that stops the agent and sets a random duration
                 idle.AddAction(new FsmDelegateAction(idle, delegate {
                     this.mover.Stop();
-                    this.animator.speed = 1.0f;
-                    PlayAnimation(IDLE_TRIGGER);
+                    this.customerAnimation.PlayIdle();
 
                     float waitDuration = Random.Range(this.idleDurationMin, this.idleDurationMax);
                     wait.Init(waitDuration);
@@ -101,13 +89,11 @@ namespace Game {
                     return;
                 }
 
-                // Gender is read here instead of cached because CharacterView picks it on Awake
-                int walkTrigger = this.characterView.gender == Gender.Male ? MALE_WALK_TRIGGER : FEMALE_WALK_TRIGGER;
-                PlayAnimation(walkTrigger);
+                this.customerAnimation.PlayWalk();
             }, delegate(FsmState owner) {
                 // On update
-                FaceMovementDirection();
-                UpdateWalkAnimationSpeed();
+                this.mover.FaceMovementDirection();
+                this.customerAnimation.UpdateWalkSpeed();
 
                 if (this.mover.HasArrived()) {
                     owner.SendEvent(FINISHED);
@@ -142,28 +128,6 @@ namespace Game {
             return false;
         }
 
-        private void FaceMovementDirection() {
-            Vector3 velocity = this.navAgent.velocity;
-            velocity.y = 0;
-            if (velocity.sqrMagnitude > 0.0001f) {
-                this.agentTransform.rotation = Quaternion.LookRotation(velocity, Vector3.up);
-            }
-        }
-
-        // Scales the walk animation to the agent's actual speed to avoid foot sliding
-        private void UpdateWalkAnimationSpeed() {
-            float currentSpeed = this.navAgent.velocity.magnitude;
-            this.animator.speed = currentSpeed / this.walkAnimationSpeed;
-        }
-
-        // Resets the other triggers so a leftover one can't fire later
-        private void PlayAnimation(int trigger) {
-            this.animator.ResetTrigger(IDLE_TRIGGER);
-            this.animator.ResetTrigger(MALE_WALK_TRIGGER);
-            this.animator.ResetTrigger(FEMALE_WALK_TRIGGER);
-            this.animator.SetTrigger(trigger);
-        }
-
         public override void OnEnter() {
             this.fsm.Start(IDLE);
         }
@@ -175,7 +139,7 @@ namespace Game {
         public override void OnExit() {
             this.fsm.Stop();
             this.mover.Stop();
-            this.animator.speed = 1.0f;
+            this.customerAnimation.ResetSpeed();
         }
     }
 }

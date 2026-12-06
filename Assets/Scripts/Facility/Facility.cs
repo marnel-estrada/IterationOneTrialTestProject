@@ -32,6 +32,10 @@ namespace Game {
 
         public int PurchasePrice => this.data.purchasePrice;
 
+        public FacilityData Data => this.data;
+
+        public int Level => this.level;
+
         public void LevelUp() {
             this.levelViews[this.level].SetActive(false);
             ++this.level;

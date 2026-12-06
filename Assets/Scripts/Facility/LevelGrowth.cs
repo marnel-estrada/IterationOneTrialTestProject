@@ -4,10 +4,10 @@ using UnityEngine;
 namespace Game {
     [Serializable]
     public struct LevelGrowth {
-        public int initial;
+        public float initial;
         public float coefficient;
 
-        public LevelGrowth(int initial, float coefficient) {
+        public LevelGrowth(float initial, float coefficient) {
             this.initial = initial;
             this.coefficient = coefficient;
         }

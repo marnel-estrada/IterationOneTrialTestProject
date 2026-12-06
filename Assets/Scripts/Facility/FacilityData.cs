@@ -7,5 +7,6 @@ namespace Game {
 
         public LevelGrowth costGrowth = new(50, 1.04f);
         public LevelGrowth profitGrowth = new(10, 1.024f);
+        public LevelGrowth timeGrowth = new(2, 0.95f);
     }
 }

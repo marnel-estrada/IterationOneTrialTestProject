@@ -51,5 +51,14 @@ namespace Game {
         public bool Warp(Vector3 worldPos) {
             return this.agent.Warp(worldPos);
         }
+
+        // Turns the character to face the agent's movement. Call every frame while moving.
+        public void FaceMovementDirection() {
+            Vector3 velocity = this.agent.velocity;
+            velocity.y = 0;
+            if (velocity.sqrMagnitude > 0.0001f) {
+                this.agent.transform.rotation = Quaternion.LookRotation(velocity, Vector3.up);
+            }
+        }
     }
 }

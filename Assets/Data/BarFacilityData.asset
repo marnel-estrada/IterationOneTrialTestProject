@@ -13,7 +13,12 @@ MonoBehaviour:
   m_Name: BarFacilityData
   m_EditorClassIdentifier: Assembly-CSharp::Game.FacilityData
   purchasePrice: 5000
-  costInitial: 50
-  costCoefficient: 1.04
-  profitInitial: 20
-  profitCoefficient: 1.024
+  costGrowth:
+    initial: 50
+    coefficient: 1.04
+  profitGrowth:
+    initial: 10
+    coefficient: 1.024
+  timeGrowth:
+    initial: 7.1
+    coefficient: 0.95

@@ -1,4 +1,5 @@
-﻿using Common.Fsm;
+﻿using Common;
+using Common.Fsm;
 using UnityEngine;
 
 namespace Game {
@@ -21,27 +22,64 @@ namespace Game {
         [SerializeField]
         private float maxRandomSpeed = 2.0f;
 
-        // Movement speed (units/sec) at which the walk clip looks correct at Animator.speed = 1
+        // How far behind the stool the customer walks after drinking
         [SerializeField]
-        private float walkAnimationSpeed = 1.4f;
+        private float stepAwayDistance = 1.5f;
+
+        [SerializeField]
+        private bool hasDrank;
+
+        [SerializeField]
+        private float resetHasDrankDuration = 120; // Two minutes
         
         private readonly Fsm fsm = new(nameof(CustomerBehaviour));
 
+        private Option<GameObject> customerSlot;
+
+        private CustomerDrinkFsmAction drinkAction;
+
+        private CustomerStepAwayFsmAction stepAwayAction;
+
+        private readonly CountdownTimer resetHasDrankTimer = new(1); 
+
         private void Awake() {
             PrepareFsm();
+            
+            this.resetHasDrankTimer.Reset(this.resetHasDrankDuration);
         }
 
+        // Events
+        private const string MARKED_TO_DRINK = "MarkedToDrink";
+        private const string DRINK_FINISHED = "DrinkFinished";
+        private const string FINISHED = "Finished";
+        
         // Initial state
         private const string ROAM = "Roam";
 
         private void PrepareFsm() {
             // States
             FsmState roam = this.fsm.AddState(ROAM);
+            FsmState drink = this.fsm.AddState("Drink");
+            FsmState stepAwayFromSlot = this.fsm.AddState("StepAwayFromSlot");
 
             // Actions
             float moveSpeed = Random.Range(this.minRandomSpeed, this.maxRandomSpeed);
             roam.AddAction(new CustomerRoamFsmAction(roam, this.gameObject, this.idleDurationMin,
-                this.idleDurationMax, this.roamRadius, moveSpeed, this.walkAnimationSpeed));
+                this.idleDurationMax, this.roamRadius, moveSpeed));
+
+            this.drinkAction = new CustomerDrinkFsmAction(drink, this.gameObject);
+            drink.AddAction(this.drinkAction);
+
+            this.stepAwayAction = new CustomerStepAwayFsmAction(stepAwayFromSlot, this.gameObject,
+                this.stepAwayDistance, FINISHED);
+            stepAwayFromSlot.AddAction(this.stepAwayAction);
+
+            // Transitions
+            roam.AddTransition(MARKED_TO_DRINK, drink);
+            
+            drink.AddTransition(DRINK_FINISHED, stepAwayFromSlot);
+            
+            stepAwayFromSlot.AddTransition(FINISHED, roam);
         }
 
         private void Start() {
@@ -51,6 +89,38 @@ namespace Game {
 
         private void Update() {
             this.fsm.Update();
+            
+            if (!this.hasDrank) {
+                return;
+            }
+
+            // Update the timer that resets HasDrank. We did it this way so we don't have to implement an exit
+            // behavior.
+            this.resetHasDrankTimer.Update();
+            if (this.resetHasDrankTimer.HasElapsed()) {
+                this.hasDrank = false; // Time to reset
+            }
+        }
+        
+        public bool HasDrank => this.hasDrank;
+
+        public void MarkHasDrank() {
+            this.hasDrank = true;
+            this.resetHasDrankTimer.Reset();
+        }
+
+        public void SetDrinkSlot(GameObject customerSlot) {
+            Assertion.NotNull(customerSlot);
+            this.customerSlot = Option<GameObject>.AsOption(customerSlot);
+            BarCustomerSlot slot = customerSlot.GetRequiredComponent<BarCustomerSlot>();
+            this.drinkAction.Init(slot);
+            this.stepAwayAction.Init(slot);
+
+            this.fsm.SendEvent(MARKED_TO_DRINK);
+        }
+
+        public void MarkDrinkFinished() {
+            this.fsm.SendEvent(DRINK_FINISHED);
         }
     }
 }
