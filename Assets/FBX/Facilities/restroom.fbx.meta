@@ -1,9 +1,14 @@
 fileFormatVersion: 2
 guid: 621a9e6a10386434a95babc345c79db0
 ModelImporter:
-  serializedVersion: 22200
+  serializedVersion: 24200
   internalIDToNameTable: []
   externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_blocked_area_shadow
+    second: {fileID: 2100000, guid: 238fb0d95b6506e418eb20724dba94c7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -12,8 +17,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_evironment_assets
+    second: {fileID: 2100000, guid: 9fa3d8271d8374ad492d150da91dee0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_light
     second: {fileID: 2100000, guid: d4b88b1c16351de49b21e1b0d68ac4a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_spiderweb
+    second: {fileID: 2100000, guid: d656642b53eb09a4b9003bdc62b0ad65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_tape_02
+    second: {fileID: 2100000, guid: b17d20bd0c793ae4f859514f03c8820f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -26,8 +46,6 @@ ModelImporter:
     optimizeGameObjects: 0
     removeConstantScaleCurves: 0
     motionNodeName: 
-    rigImportErrors: 
-    rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
     animationRetargetingWarnings: 
@@ -68,6 +86,9 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8

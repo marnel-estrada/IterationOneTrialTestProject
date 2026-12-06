@@ -16,6 +16,10 @@ namespace Game {
         [SerializeField]
         private float roamRadius = 50;
 
+        // Chance that each roam move heads to a serving generator instead of a random point
+        [SerializeField, Range(0, 1)]
+        private float servingVisitChance = 0.4f;
+
         [SerializeField]
         private float minRandomSpeed = 1.0f;
         
@@ -39,6 +43,8 @@ namespace Game {
         private readonly Fsm fsm = new(nameof(CustomerBehaviour));
 
         private Option<GameObject> customerSlot;
+
+        private CustomerRoamFsmAction roamAction;
 
         private CustomerDrinkFsmAction drinkAction;
 
@@ -73,8 +79,9 @@ namespace Game {
 
             // Actions
             float moveSpeed = Random.Range(this.minRandomSpeed, this.maxRandomSpeed);
-            roam.AddAction(new CustomerRoamFsmAction(roam, this.gameObject, this.idleDurationMin,
-                this.idleDurationMax, this.roamRadius, moveSpeed));
+            this.roamAction = new CustomerRoamFsmAction(roam, this.gameObject, this.idleDurationMin,
+                this.idleDurationMax, this.roamRadius, moveSpeed, this.servingVisitChance);
+            roam.AddAction(this.roamAction);
 
             this.drinkAction = new CustomerDrinkFsmAction(drink, this.gameObject);
             drink.AddAction(this.drinkAction);
@@ -137,6 +144,11 @@ namespace Game {
             this.thoughtBubble.Show(this.drinkIcon);
 
             this.fsm.SendEvent(MARKED_TO_DRINK);
+        }
+
+        // Called by CustomersHandler right after spawning, before Start() starts the FSM
+        public void SetServingPoints(Transform[] servingPoints) {
+            this.roamAction.SetServingPoints(servingPoints);
         }
 
         public void MarkDrinkFinished() {

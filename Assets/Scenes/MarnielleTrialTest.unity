@@ -831,10 +831,6 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
-    - target: {fileID: -5059048925585284960, guid: 00e053ca582cd4f18a4904b4189b65ce, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 7283523184048797975, guid: 00e053ca582cd4f18a4904b4189b65ce, type: 3}
     - target: {fileID: -4969496480330355003, guid: 00e053ca582cd4f18a4904b4189b65ce, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -3447,6 +3443,11 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!4 &642849326 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 33d3e5d84b05b4a3abe8ac3993f84189, type: 3}
+  m_PrefabInstance: {fileID: 2097501167}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &653756637
 GameObject:
   m_ObjectHideFlags: 0
@@ -5151,6 +5152,9 @@ MonoBehaviour:
   initialSpawnCount: 70
   spawnAnchor: {fileID: 1076140305}
   spawnRadius: 50
+  servingPoints:
+  - {fileID: 1537359305}
+  - {fileID: 642849326}
 --- !u!1001 &1101686154
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7089,6 +7093,11 @@ MonoBehaviour:
   m_FlexibleWidth: 1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!4 &1537359305 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 33d3e5d84b05b4a3abe8ac3993f84189, type: 3}
+  m_PrefabInstance: {fileID: 761765956}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1557592333
 GameObject:
   m_ObjectHideFlags: 0

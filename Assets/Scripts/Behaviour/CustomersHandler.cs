@@ -19,6 +19,10 @@ namespace Game {
         [SerializeField]
         private float spawnRadius = 50;
 
+        // Generators that roaming customers sometimes walk up to. Shared by every spawned customer.
+        [SerializeField]
+        private Transform[] servingPoints;
+
         // Random picks allowed per customer before giving up on the rest
         private const int MAX_ATTEMPTS_PER_CUSTOMER = 10;
 
@@ -32,6 +36,7 @@ namespace Game {
             Assertion.NotNull(this.customerPrefab);
             Assertion.NotNull(this.spawnAnchor);
             Assertion.IsTrue(this.spawnRadius > 0);
+            Assertion.NotNull(this.servingPoints);
         }
 
         private void Start() {
@@ -57,6 +62,7 @@ namespace Game {
 
                 Quaternion rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0);
                 GameObject instanceGo = Instantiate(this.customerPrefab, position, rotation, this.transform);
+                instanceGo.GetRequiredComponent<CustomerBehaviour>().SetServingPoints(this.servingPoints);
                 this.customerTransforms.Add(instanceGo.transform);
                 ++spawned;
             }
