@@ -16,8 +16,12 @@ namespace Game {
         [SerializeField]
         private GameObject[] customerSlotObjects;
 
+        // Note that this is the whole level of the facility (changes look)
         private int level;
         private int customerSlotCount;
+
+        private int profitLevel;
+        private int timeLevel;
 
         private void Awake() {
             Assertion.NotNull(this.data);
@@ -36,10 +40,22 @@ namespace Game {
 
         public int Level => this.level;
 
+        public int ProfitLevel => this.profitLevel;
+
+        public int TimeLevel => this.timeLevel;
+
         public void LevelUp() {
             this.levelViews[this.level].SetActive(false);
             ++this.level;
             this.levelViews[this.level].SetActive(true);
+        }
+
+        public void LevelUpProfit() {
+            ++this.profitLevel;
+        }
+
+        public void LevelUpTime() {
+            ++this.timeLevel;
         }
 
         public void ActivateStaff(int count) {

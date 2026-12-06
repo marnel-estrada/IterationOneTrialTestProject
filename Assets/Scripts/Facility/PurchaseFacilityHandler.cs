@@ -28,6 +28,8 @@ namespace Game {
             
             GameSignals.SPEND_FUNDS.Dispatch(this.facility.PurchasePrice);
             this.facility.LevelUp();
+            this.facility.LevelUpProfit();
+            this.facility.LevelUpTime();
             this.facility.ActivateStaff(1); // Activate at least 1 staff
             this.facility.IncrementSlotCount();
             

@@ -49,10 +49,10 @@ namespace Game {
         public Transform SitPoint => this.sitPoint;
 
         // How long a drink takes at the facility's current level
-        public float DrinkDuration => this.facility.Data.timeGrowth.ValueAt(this.facility.Level);
+        public float DrinkDuration => this.facility.Data.timeGrowth.ValueAt(this.facility.TimeLevel);
 
         // Funds earned per finished drink at the facility's current level
-        private int DrinkProfit => Mathf.FloorToInt(this.facility.Data.profitGrowth.ValueAt(this.facility.Level));
+        private int DrinkProfit => Mathf.FloorToInt(this.facility.Data.profitGrowth.ValueAt(this.facility.ProfitLevel));
         
         // Events
         private const string RESERVEE_RESOLVED = "ReserveeResolved";
