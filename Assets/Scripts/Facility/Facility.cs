@@ -16,6 +16,10 @@ namespace Game {
         [SerializeField]
         private GameObject[] customerSlotObjects;
 
+        // Highest TimeLevel the serve time upgrade can reach
+        [SerializeField]
+        private int maxTimeLevel = 50;
+
         // Note that this is the whole level of the facility (changes look)
         private int level;
         private int customerSlotCountLevel;
@@ -27,6 +31,7 @@ namespace Game {
             Assertion.NotNull(this.data);
             Assertion.IsTrue(this.levelViews.Length > 0);
             Assertion.IsTrue(this.data.upgradesPerLook > 0);
+            Assertion.IsTrue(this.maxTimeLevel > 0);
 
             // Activate the initial level view
             this.levelViews[this.level].SetActive(true);
@@ -60,7 +65,7 @@ namespace Game {
 
         public bool CanAffordAnyUpgrade => this.IsPurchased
             && (GameQueries.CAN_AFFORD.Execute(this.ProfitUpgradePrice)
-                || GameQueries.CAN_AFFORD.Execute(this.TimeUpgradePrice)
+                || (!this.IsMaxTimeLevel && GameQueries.CAN_AFFORD.Execute(this.TimeUpgradePrice))
                 || (!this.IsMaxCustomerSlots && GameQueries.CAN_AFFORD.Execute(this.CustomerSlotUpgradePrice)));
 
         // Profit, time and seat upgrades bought after purchase. Purchase sets all three levels to 1, so it doesn't count.
@@ -86,7 +91,10 @@ namespace Game {
             GameSignals.FACILITY_UPGRADED.Dispatch(this);
         }
 
+        public bool IsMaxTimeLevel => this.timeLevel >= this.maxTimeLevel;
+
         public void LevelUpTime() {
+            Assertion.IsTrue(!this.IsMaxTimeLevel); // Capped at maxTimeLevel
             ++this.timeLevel;
             UpdateLook();
             GameSignals.FACILITY_UPGRADED.Dispatch(this);

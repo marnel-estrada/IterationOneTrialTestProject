@@ -23,3 +23,7 @@ MonoBehaviour:
   timeGrowth:
     initial: 6
     coefficient: 0.95
+  slotCostGrowth:
+    initial: 250
+    coefficient: 1.5
+  upgradesPerLook: 10

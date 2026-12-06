@@ -159,12 +159,17 @@ namespace Game {
             this.currentTimeText.SetParameter(0, TextUtils.AsCommaSeparated(currentTime));
             this.currentTimeLabel.text = this.currentTimeText.ToString();
 
-            // Float difference: time steps are fractions of a second
-            float timeDifference = this.facility.Data.timeGrowth.NextLevelDifference(timeLevel);
-            this.timeEffectText.SetParameter(0, TextUtils.AsCommaSeparated(timeDifference));
-            this.timeEffectLabel.text = this.timeEffectText.ToString();
+            if (this.facility.IsMaxTimeLevel) {
+                this.timeEffectLabel.text = "MAX";
+                this.timeUpgradePriceLabel.text = "-";
+            } else {
+                // Float difference: time steps are fractions of a second
+                float timeDifference = this.facility.Data.timeGrowth.NextLevelDifference(timeLevel);
+                this.timeEffectText.SetParameter(0, TextUtils.AsCommaSeparated(timeDifference));
+                this.timeEffectLabel.text = this.timeEffectText.ToString();
 
-            this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.TimeUpgradePrice);
+                this.timeUpgradePriceLabel.text = TextUtils.AsCommaSeparated(this.facility.TimeUpgradePrice);
+            }
 
             this.currentSlotsText.SetParameter(0, TextUtils.AsCommaSeparated(this.facility.CustomerSlotCountLevel));
             this.currentSlotsText.SetParameter(1, TextUtils.AsCommaSeparated(this.facility.MaxCustomerSlots));
@@ -183,7 +188,8 @@ namespace Game {
 
         private void UpdateButtons() {
             this.profitUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.ProfitUpgradePrice);
-            this.timeUpgradeButton.interactable = GameQueries.CAN_AFFORD.Execute(this.facility.TimeUpgradePrice);
+            this.timeUpgradeButton.interactable = !this.facility.IsMaxTimeLevel
+                && GameQueries.CAN_AFFORD.Execute(this.facility.TimeUpgradePrice);
             this.slotUpgradeButton.interactable = !this.facility.IsMaxCustomerSlots
                 && GameQueries.CAN_AFFORD.Execute(this.facility.CustomerSlotUpgradePrice);
         }
@@ -207,6 +213,10 @@ namespace Game {
 
         // Used as UI handler
         public void UpgradeTime() {
+            if (this.facility.IsMaxTimeLevel) {
+                return; // Serve time fully upgraded
+            }
+
             int timePrice = this.facility.TimeUpgradePrice;
             if (!GameQueries.CAN_AFFORD.Execute(timePrice)) {
                 return; // Can't afford
