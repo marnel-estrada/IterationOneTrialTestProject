@@ -9,7 +9,7 @@ namespace Game {
     /// </summary>
     public class SortedCustomersHandler {
         // Customers this close by NavMesh path are taken without checking the rest
-        private const float IMMEDIATE_PATH_DISTANCE = 5.0f;
+        private const float IMMEDIATE_PATH_DISTANCE = 3.0f;
 
         // How far a position may be snapped to reach the NavMesh
         private const float SAMPLE_RADIUS = 2.0f;
@@ -21,13 +21,9 @@ namespace Game {
         private readonly NavMeshPath path = new();
         private readonly Vector3[] pathCorners = new Vector3[32];
 
-        public SortedCustomersHandler(Transform referenceTransform) {
+        public SortedCustomersHandler(Transform referenceTransform, List<Transform> customerTransforms) {
             this.referenceTransform = referenceTransform;
-        }
-
-        public void Init(List<Transform> customerTransforms) {
-            this.customerEntries.Clear();
-
+            
             foreach (Transform transform in customerTransforms) {
                 float sqrDistance = (transform.position - this.referenceTransform.position).sqrMagnitude;
                 this.customerEntries.Add(new CustomerEntry(transform, sqrDistance));

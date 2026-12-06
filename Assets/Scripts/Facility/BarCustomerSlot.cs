@@ -29,14 +29,9 @@ namespace Game {
 
         private readonly Fsm fsm = new(nameof(BarCustomerSlot));
 
-        // Only customers that haven't had a drink yet can reserve the slot
-        private sealed class HasNotDrankCondition : ICondition<GameObject> {
-            public bool IsMet(GameObject customer) {
-                return customer.TryGetComponent(out CustomerBehaviour behaviour) && !behaviour.HasDrank;
-            }
-        }
-
         private static readonly HasNotDrankCondition HAS_NOT_DRANK = new();
+
+        private SortedCustomersHandler sortedCustomersHandler;
 
         private void Awake() {
             Assertion.NotNull(this.facility);
@@ -44,6 +39,9 @@ namespace Game {
             Assertion.NotNull(this.worldUiRoot);
             Assertion.NotNull(this.drinkProgress);
             Assertion.NotNull(this.sitPoint);
+
+            this.sortedCustomersHandler = 
+                new SortedCustomersHandler(this.transform, this.customersHandler.CustomerTransforms);
 
             PrepareFsm();
         }
@@ -78,7 +76,7 @@ namespace Game {
                 // Tried on enter and retried every update until a customer is found. Customers spawn in
                 // CustomersHandler.Start(), which can run after this slot is enabled.
                 FsmDelegateAction.FsmActionRoutine tryResolve = delegate(FsmState owner) {
-                    GameObject customer = this.customersHandler.ResolveNearestCustomer(this.transform.position, HAS_NOT_DRANK);
+                    GameObject customer = this.sortedCustomersHandler.ResolveNearest(HAS_NOT_DRANK);
                     if (!customer) {
                         return;
                     }
@@ -158,6 +156,7 @@ namespace Game {
         }
 
         private void Update() {
+            this.sortedCustomersHandler.Update();
             this.fsm.Update();
         }
 
@@ -173,6 +172,13 @@ namespace Game {
             this.reservee = Option<GameObject>.NONE;
 
             this.fsm.SendEvent(CLEARED);
+        }
+        
+        // Only customers that haven't had a drink yet can reserve the slot
+        private sealed class HasNotDrankCondition : ICondition<GameObject> {
+            public bool IsMet(GameObject customer) {
+                return customer.TryGetComponent(out CustomerBehaviour behaviour) && !behaviour.HasDrank;
+            }
         }
     }
 }

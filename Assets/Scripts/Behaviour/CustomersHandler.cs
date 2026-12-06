@@ -25,7 +25,8 @@ namespace Game {
         // How far a random point may be snapped to reach the NavMesh
         private const float SAMPLE_RADIUS = 2.0f;
 
-        private readonly List<Transform> customerTransforms = new(50);
+        private readonly List<Transform> customerTransforms = new(100);
+        public List<Transform> CustomerTransforms => this.customerTransforms;
 
         private void Awake() {
             Assertion.NotNull(this.customerPrefab);

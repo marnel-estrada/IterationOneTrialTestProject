@@ -31,6 +31,10 @@ namespace Game {
 
         [SerializeField]
         private float resetHasDrankDuration = 120; // Two minutes
+
+        // Shown in the thought bubble while walking to the bar
+        [SerializeField]
+        private Sprite drinkIcon;
         
         private readonly Fsm fsm = new(nameof(CustomerBehaviour));
 
@@ -40,9 +44,14 @@ namespace Game {
 
         private CustomerStepAwayFsmAction stepAwayAction;
 
+        private ThoughtBubble thoughtBubble;
+
         private readonly CountdownTimer resetHasDrankTimer = new(1); 
 
         private void Awake() {
+            Assertion.NotNull(this.drinkIcon);
+            this.thoughtBubble = this.GetRequiredComponent<ThoughtBubble>();
+
             PrepareFsm();
             
             this.resetHasDrankTimer.Reset(this.resetHasDrankDuration);
@@ -115,6 +124,10 @@ namespace Game {
             BarCustomerSlot slot = customerSlot.GetRequiredComponent<BarCustomerSlot>();
             this.drinkAction.Init(slot);
             this.stepAwayAction.Init(slot);
+
+            // Shown before the event so a customer that sits right away (no NavMesh near the slot)
+            // still gets hidden by CustomerDrinkFsmAction once seated
+            this.thoughtBubble.Show(this.drinkIcon);
 
             this.fsm.SendEvent(MARKED_TO_DRINK);
         }

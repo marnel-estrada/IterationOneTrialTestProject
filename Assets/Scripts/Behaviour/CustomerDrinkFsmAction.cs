@@ -14,6 +14,7 @@ namespace Game {
         private readonly NavMeshAgent navAgent;
         private readonly NavMeshMover mover;
         private readonly CustomerAnimation customerAnimation;
+        private readonly ThoughtBubble thoughtBubble;
 
         private readonly Fsm fsm = new(nameof(CustomerDrinkFsmAction));
 
@@ -33,6 +34,7 @@ namespace Game {
             this.navAgent = agentGo.GetRequiredComponent<NavMeshAgent>();
             this.mover = agentGo.GetRequiredComponent<NavMeshMover>();
             this.customerAnimation = agentGo.GetRequiredComponent<CustomerAnimation>();
+            this.thoughtBubble = agentGo.GetRequiredComponent<ThoughtBubble>();
 
             PrepareFsm();
         }
@@ -84,6 +86,8 @@ namespace Game {
                 // Lets the slot start its drink timer
                 this.customerSlot.Occupy(this.agentGo);
 
+                this.thoughtBubble.Hide(); // The wish is fulfilled once seated
+
                 owner.SendEvent(SAT);
             }));
 
@@ -108,6 +112,9 @@ namespace Game {
         public override void OnExit() {
             this.fsm.Stop();
             this.customerAnimation.ResetSpeed();
+
+            // Covers leaving before sitting, so the bubble never stays visible
+            this.thoughtBubble.Hide();
 
             if (this.navAgent.enabled) {
                 // Left before sitting

@@ -2226,8 +2226,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.FundsGainedViewHandler
   pool: {fileID: 66944465}
-  canvas: {fileID: 659742718}
-  worldCamera: {fileID: 963194227}
 --- !u!1 &174989027
 GameObject:
   m_ObjectHideFlags: 0
@@ -2305,6 +2303,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4656883005609241000, guid: 195fc7a113dd86542bba764c095ce0f7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7430549158427402226, guid: 195fc7a113dd86542bba764c095ce0f7, type: 3}
       propertyPath: m_Name
       value: Customer
