@@ -35,8 +35,6 @@ namespace Game {
 
             this.onFundsChanged = OnFundsChanged;
             GameSignals.FUNDS_CHANGED.AddListener(this.onFundsChanged);
-
-            this.enabled = false; // Only updates during the pop
         }
 
         private void OnDestroy() {
@@ -45,6 +43,9 @@ namespace Game {
 
         private void Start() {
             UpdateView();
+
+            // Disabled here rather than in Awake(), since Start() doesn't run on a disabled component
+            this.enabled = false; // Only updates during the pop
         }
 
         private void UpdateView() {
